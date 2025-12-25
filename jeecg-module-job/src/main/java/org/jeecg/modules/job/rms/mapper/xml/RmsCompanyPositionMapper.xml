@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.rms.mapper.RmsCompanyPositionMapper">
+
+
+    <select id="getPositionDetail" resultType="org.jeecg.modules.job.rms.entity.RmsCompanyPosition" parameterType="org.jeecg.modules.job.rms.entity.RmsCompanyPosition">
+        select
+        rcp.id AS "id", rcp.company_id AS "companyId",rcp.browse_number AS "browseNumber",rcp.skill AS "skill",rcp.if_parttime AS "ifParttime",rcp.salary AS "salary",rcp.address_name AS "addressName",
+        rcp.address_house AS "addressHouse", rcp.post_id AS "postId", rcp.post_name AS "postName", rcp.descr AS "descr", rcp.address AS "address",
+        rcp.longitude AS "longitude", rcp.latitude AS "latitude", rcp.exp_require AS "expRequire", rcp.min_education AS "minEducation",
+        rcp.salary_low AS "salaryLow", rcp.salary_up AS "salaryUp", rcp.salary_month AS "salaryMonth", rcp.unit AS "unit", rcp.bonus AS "bonus",
+        rcp.settlement_type AS "settlementType", rcp.recruits_number AS "recruitsNumber", rcp.part_date AS "partDate", rcp.part_time AS "partTime",
+        rcp.phone AS "phone",rcp.position_type AS "positionType", rcp.start_date AS "startDate",  rcp.end_date AS "endDate", rcp.work_days AS "workDays",
+        rcp.share_number AS "shareNumber",rcp.share_money AS "shareMoney",
+        rcp.city AS "city", rcp.citycode AS "citycode", rcp.pcity AS "pcity", rcp.pcitycode AS "pcitycode",
+        rcp.status AS "status", rcp.create_by AS "createBy", rcp.create_time AS "createTime", rcp.update_by AS "updateBy", rcp.update_time AS "updateTime",
+        rcp.remark AS "remark",um.id as memberId,um.realname as memberName,um.avatar as memberAvatar,role.post_name as memberPostName,
+        rc.name as companyName,rc.staff_size as companyStaffSize,rc.company_nature as companyNature,rc.logo as companyLogo,
+        bi.name as industryName
+        from rms_company_position rcp
+        left join sys_user um on um.id=rcp.member_id
+        left join ums_member_role role on role.member_id=rcp.member_id
+        left join  rms_company rc on rc.id = rcp.company_id
+        left join bms_industry bi on bi.id=rc.industry_id
+        where 1 = 1
+        <if test="paramCondition.id != null">
+            and rcp.id =  #{paramCondition.id}
+        </if>
+    </select>
+
+
+    <select id="getPositionPageList" resultType="org.jeecg.modules.job.rms.entity.RmsCompanyPosition" parameterType="org.jeecg.modules.job.rms.entity.RmsCompanyPosition">
+        select
+        rcp.*,um.realname as memberName,um.avatar as memberAvatar,role.post_name as memberPostName,
+        rc.name as companyName,rc.staff_size as companyStaffSize,rc.company_nature as companyNature,
+        ( 6371* acos( cos( radians(#{paramCondition.latitude}) ) * cos( radians( rcp.latitude ) ) * cos( radians( rcp.longitude
+        ) - radians(#{paramCondition.longitude}) ) + sin( radians(#{paramCondition.latitude}) ) * sin( radians( rcp.latitude
+        ) ) ) )
+        AS distance
+        from rms_company_position rcp
+        left join sys_user um on um.id=rcp.member_id
+        left join ums_member_role role on role.member_id=rcp.member_id
+        left join  rms_company rc on rc.id = rcp.company_id
+        where 1 = 1
+        <if test="paramCondition.postName != null and paramCondition.postName !='' ">
+            and rcp.post_name like CONCAT('%',#{paramCondition.postName},'%')
+        </if>
+        <if test="paramCondition.id != null">
+            and rcp.id !=  #{paramCondition.id}
+        </if>
+        <if test="paramCondition.companyId != null">
+            and rcp.company_id =  #{paramCondition.companyId}
+        </if>
+        <if test="paramCondition.keyword != null and paramCondition.keyword !='' ">
+            and (rcp.post_name like CONCAT('%',#{paramCondition.keyword},'%') or rc.name like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+        <if test="paramCondition.status!=null and paramCondition.status!=0">
+            and rcp.status =  #{paramCondition.status}
+        </if>
+        <if test="paramCondition.positionType!=null and paramCondition.positionType!=0">
+            and rcp.position_type =  #{paramCondition.positionType}
+        </if>
+        <if test="paramCondition.postId!=null and paramCondition.postId!=0">
+            and rcp.post_id =  #{paramCondition.postId}
+        </if>
+        <if test="paramCondition.pcitycode!=null and paramCondition.pcitycode!=0">
+            and rcp.pcitycode =  #{paramCondition.pcitycode}
+        </if>
+        <if test="paramCondition.industryId!=null and paramCondition.industryId!=0">
+            and rc.industry_id =  #{paramCondition.industryId}
+        </if>
+        <if test="paramCondition.salary!=null and paramCondition.salary!=''">
+            and rcp.salary =  #{paramCondition.salary}
+        </if>
+        <if test="paramCondition.nature!=null and paramCondition.nature!=''">
+            and rc.company_nature =  #{paramCondition.nature}
+        </if>
+        <if test="paramCondition.memberId != null and paramCondition.memberId != 0">
+            and !FIND_IN_SET(rcp.company_id,(select IFNULL(GROUP_CONCAT(company_id),'') ids from (select * from ums_shield_company where shield_type = 1 and
+            member_id = #{paramCondition.memberId}) as aa))
+        </if>
+        <if test="paramCondition.type == null">
+            order by distance asc,rcp.id desc
+        </if>
+        <if test="paramCondition.type != null and paramCondition.type ==1 ">
+            order by rcp.id desc
+        </if>
+        <if test="paramCondition.type != null and paramCondition.type ==2 ">
+            order by rcp.browse_number desc,rcp.id desc
+        </if>
+        <if test="paramCondition.type != null and paramCondition.type ==3 ">
+            and rcp.salary_low >= 8
+            order by rcp.id desc
+        </if>
+        <if test="paramCondition.type != null and paramCondition.type ==4 ">
+            and rcp.if_parttime=1
+            order by rcp.id desc
+        </if>
+        <if test="paramCondition.type != null and paramCondition.type ==5 ">
+            order by distance asc,rcp.browse_number desc,rcp.id desc
+        </if>
+    </select>
+
+    <select id="getPositionPageListForCompany" resultType="org.jeecg.modules.job.rms.entity.RmsCompanyPosition" parameterType="org.jeecg.modules.job.rms.entity.RmsCompanyPosition">
+        select
+        rcp.*,um.realname as memberName,um.avatar as memberAvatar,role.post_name as memberPostName,
+        rc.name as companyName,rc.staff_size as companyStaffSize,rc.company_nature as companyNature
+        from rms_company_position rcp
+        left join sys_user um on um.id=rcp.member_id
+        left join ums_member_role role on role.member_id=rcp.member_id
+        left join  rms_company rc on rc.id = rcp.company_id
+        where 1 = 1
+        <if test="paramCondition.postName != null and paramCondition.postName !='' ">
+            and rcp.post_name like CONCAT('%',#{paramCondition.postName},'%')
+        </if>
+        <if test="paramCondition.id != null">
+            and rcp.id !=  #{paramCondition.id}
+        </if>
+        <if test="paramCondition.companyId != null">
+            and rcp.company_id =  #{paramCondition.companyId}
+        </if>
+        <if test="paramCondition.keyword != null and paramCondition.keyword !='' ">
+            and (rcp.post_name like CONCAT('%',#{paramCondition.keyword},'%') or rc.name like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+        <if test="paramCondition.status!=null and paramCondition.status!=0">
+            and rcp.status =  #{paramCondition.status}
+        </if>
+        <if test="paramCondition.positionType!=null and paramCondition.positionType!=0">
+            and rcp.position_type =  #{paramCondition.positionType}
+        </if>
+        <if test="paramCondition.postId!=null and paramCondition.postId!=0">
+            and rcp.post_id =  #{paramCondition.postId}
+        </if>
+        <if test="paramCondition.industryId!=null and paramCondition.industryId!=0">
+            and rc.industry_id =  #{paramCondition.industryId}
+        </if>
+        <if test="paramCondition.salary!=null and paramCondition.salary!=''">
+            and rcp.salary =  #{paramCondition.salary}
+        </if>
+        <if test="paramCondition.nature!=null and paramCondition.nature!=''">
+            and rc.company_nature =  #{paramCondition.nature}
+        </if>
+        order by rcp.create_time desc
+    </select>
+
+
+</mapper>

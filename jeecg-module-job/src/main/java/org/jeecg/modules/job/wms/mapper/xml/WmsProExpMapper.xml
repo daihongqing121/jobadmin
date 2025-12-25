@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.wms.mapper.WmsProExpMapper">
+
+	<delete id="deleteByMainId" parameterType="java.lang.String">
+		DELETE 
+		FROM  wms_pro_exp 
+		WHERE
+			 resume_id = #{mainId} 	</delete>
+	
+	<select id="selectByMainId" parameterType="java.lang.String" resultType="org.jeecg.modules.job.wms.entity.WmsProExp">
+		SELECT * 
+		FROM  wms_pro_exp
+		WHERE
+			 resume_id = #{mainId} 	</select>
+</mapper>

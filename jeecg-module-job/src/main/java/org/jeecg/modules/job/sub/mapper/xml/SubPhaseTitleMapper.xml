@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.sub.mapper.SubPhaseTitleMapper">
+
+    <select id="getPhaseTitleList" resultType="org.jeecg.modules.job.sub.entity.SubPhaseTitle">
+        select a.*,b.title as title,b.sub_type as subType,b.create_time as titleCreateTime,c.title as phaseTitle
+        from sub_phase_title a
+        left JOIN sub_title b ON b.id = a.title_id
+        left JOIN sub_phase c ON c.id = a.phase_id
+        WHERE 1=1
+        <if test="params != null">
+            <if test="params.phaseId != null and params.phaseId != ''">
+                AND a.phase_id = #{params.phaseId}
+            </if>
+        </if>
+        order by create_time desc
+    </select>
+
+</mapper>

@@ -1,0 +1,52 @@
+import {BasicColumn} from '/@/components/Table';
+import {FormSchema} from '/@/components/Table';
+import { rules} from '/@/utils/helper/validator';
+import { render } from '/@/utils/common/renderUtils';
+//列表数据
+export const columns: BasicColumn[] = [
+  {
+    title: '阶段ID',
+    align: "center",
+    dataIndex: 'phaseId'
+  },
+  {
+    title: '题目ID',
+    align: "center",
+    dataIndex: 'titleId'
+  },
+  {
+    title: 'tenantId',
+    align: "center",
+    dataIndex: 'tenantId'
+  },
+];
+
+//查询数据
+export const searchFormSchema: FormSchema[] = [
+];
+
+//表单数据
+export const formSchema: FormSchema[] = [
+  {
+    label: '阶段ID',
+    field: 'phaseId',
+    component: 'Input',
+  },
+  {
+    label: '题目ID',
+    field: 'titleId',
+    component: 'Input',
+  },
+  {
+    label: 'tenantId',
+    field: 'tenantId',
+    component: 'InputNumber',
+  },
+	// TODO 主键隐藏字段，目前写死为ID
+  {
+    label: '',
+    field: 'id',
+    component: 'Input',
+    show: false,
+  },
+];

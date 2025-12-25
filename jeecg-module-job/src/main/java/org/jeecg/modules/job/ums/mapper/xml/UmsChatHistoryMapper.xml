@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.ums.mapper.UmsChatHistoryMapper">
+
+
+    <select id="getChatList" resultType="map">
+        select
+        uch.*,um1.nickname as senderName,um1.phone as senderPhone,um1.avatar as senderAvatar,
+        um2.nickname as receiverName,um2.phone as receiverPhone,um2.avatar as receiverAvatar
+        from chat_history uch
+        left join sys_user um1 on um1.id=uch.sender_id
+        left join sys_user um2 on um2.id=uch.receiver_id
+        where 1 = 1
+        <if test="params.userId != null and params.userId != ''">
+            and (uch.sender_id = #{params.userId} or uch.receiver_id = #{params.userId})
+        </if>
+        <if test="params.senderId != null and params.senderId != ''">
+            and uch.sender_id = #{params.senderId}
+        </if>
+        <if test="params.receiverId != null and params.receiverId != ''">
+            and uch.receiver_id = #{params.receiverId}
+        </if>
+        <if test="params.type != null and params.type != ''">
+            and uch.type = #{params.type}
+        </if>
+        <if test="params.keyword != null and params.keyword != ''">
+            and (um1.nickname like CONCAT('%',#{params.keyword},'%') or
+            um1.phone like CONCAT('%',#{params.keyword},'%') or
+            um2.nickname like CONCAT('%',#{params.keyword},'%') or
+            um2.phone like CONCAT('%',#{params.keyword},'%')
+            )
+        </if>
+        order by uch.create_time desc
+    </select>
+
+
+</mapper>

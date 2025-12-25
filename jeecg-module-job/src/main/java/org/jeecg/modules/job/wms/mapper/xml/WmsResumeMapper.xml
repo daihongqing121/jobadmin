@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.wms.mapper.WmsResumeMapper">
+
+    <select id="getResumePageList" resultType="org.jeecg.modules.job.wms.entity.WmsResume" parameterType="org.jeecg.modules.job.wms.entity.WmsResume">
+        select a.id,a.member_id,a.name,a.phone,a.avatar,a.sex,a.education,a.time_to_work,a.birthday,a.personal_skill,a.skills,a.job_status,a.`status`,b.*,c.*
+        from wms_resume a
+        LEFT JOIN
+        (
+        SELECT post_id,post_name,industry_name,expect_salary as salary ,member_id FROM wms_job_expect td,(SELECT max(id) as id FROM wms_job_expect GROUP BY member_id) md  where td.id = md.id
+        ) b on b.member_id=a.member_id
+        LEFT JOIN
+        (
+        SELECT member_id,company_name,industry_name,post_name,department,skill FROM wms_work_exp td,(SELECT max(id) as id FROM wms_work_exp GROUP BY member_id) md  where td.id = md.id
+        ) c on c.member_id=a.member_id
+        where 1 = 1
+        <if test="params.id != null">
+            and a.id !=  #{params.id}
+        </if>
+        <if test="params.keyword !=null and params.keyword !=''">
+            and
+            (a.name like CONCAT('%',#{params.keyword},'%')
+            or b.post_name like CONCAT('%',#{params.keyword},'%')
+            or c.company_name like CONCAT('%',#{params.keyword},'%'))
+        </if>
+        <if test="params.postId != null">
+            and b.post_id =  #{params.postId}
+        </if>
+        <if test="params.education != null and params.education != ''">
+            and a.education =  #{params.education}
+        </if>
+        <if test="params.expectSalary != null and params.expectSalary != ''">
+            and b.expect_salary =  #{params.expectSalary}
+        </if>
+        order by id desc
+    </select>
+
+
+</mapper>

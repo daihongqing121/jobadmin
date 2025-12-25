@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.bms.mapper.BmsCityMapper">
+
+
+    <select id="getCityMapList" resultType="map" parameterType="org.jeecg.modules.job.bms.entity.BmsCity">
+        select
+        city,code,pcity,pcode,py,level
+        from bms_city where 1 = 1
+        <if test="paramCondition.keyword != null and paramCondition.keyword != ''">
+            and city like CONCAT('%',#{paramCondition.keyword},'%')
+        </if>
+        <if test="paramCondition.level != null and paramCondition.level != ''">
+            and level = #{paramCondition.level}
+        </if>
+        <if test="paramCondition.isHot != null and paramCondition.isHot != ''">
+            and is_hot = #{paramCondition.isHot}
+        </if>
+        <if test="paramCondition.indexLetter != null and paramCondition.indexLetter != ''">
+            and index_letter = #{paramCondition.indexLetter}
+        </if>
+        and level != 1
+        <if test="paramCondition.groupBy != null and paramCondition.groupBy != ''">
+            group by pcity
+        </if>
+    </select>
+
+    <select id="getCityPageList" resultType="org.jeecg.modules.job.bms.entity.BmsCity"
+            parameterType="org.jeecg.modules.job.bms.entity.BmsCity">
+        select * from bms_city where 1 = 1
+        <if test="paramCondition.keyword != null and paramCondition.keyword != ''">
+            and (city like CONCAT('%',#{paramCondition.keyword},'%') or code like CONCAT('%',#{paramCondition.keyword},'%') or pcode like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+        <if test="paramCondition.isHot != null and paramCondition.isHot != ''">
+            and is_hot = #{paramCondition.isHot}
+        </if>
+        <if test="paramCondition.level != null and paramCondition.level != ''">
+            and level = #{paramCondition.level}
+        </if>
+        order by code asc
+    </select>
+
+</mapper>

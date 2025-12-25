@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.ums.mapper.UmsWithdrawMapper">
+
+    <select id="getWithdrawPageList" resultType="org.jeecg.modules.job.ums.entity.UmsWithdraw" parameterType="org.jeecg.modules.job.ums.entity.UmsWithdraw">
+        select
+        mw.*,um.realname as memberName,um.phone as memberPhone
+        from ums_member_withdraw mw
+        left join sys_user um on um.id=mw.member_id
+        where 1 = 1
+        <if test="paramCondition.memberId != null">
+            and mw.member_id = #{paramCondition.memberId}
+        </if>
+        <if test="paramCondition.accountType != null">
+            and mw.account_type = #{paramCondition.accountType}
+        </if>
+        <if test="paramCondition.keyword != null and paramCondition.keyword != ''">
+            and (um.realname like CONCAT('%',#{paramCondition.keyword},'%') or um.phone like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+        <if test="paramCondition.startDate != null and paramCondition.startDate != ''">
+            and mw.create_time >= #{paramCondition.startDate} and mw.create_time &lt; #{paramCondition.endDate}
+        </if>
+    </select>
+
+</mapper>

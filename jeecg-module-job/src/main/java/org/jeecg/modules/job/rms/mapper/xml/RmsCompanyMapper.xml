@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.rms.mapper.RmsCompanyMapper">
+
+
+
+    <select id="getCompanyPageList" resultType="org.jeecg.modules.job.rms.entity.RmsCompany" parameterType="org.jeecg.modules.job.rms.entity.RmsCompany">
+        select *
+        from rms_company where 1 = 1
+        <if test="paramCondition.verifyStatus==-1">
+            AND verify_status > 0
+        </if>
+        <if test="paramCondition.keyword !=null and paramCondition.keyword !=''">
+            and (name like CONCAT('%',#{paramCondition.keyword},'%') or full_name like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+        <if test="paramCondition.pcitycode!=null and paramCondition.pcitycode!=0">
+            and pcitycode =  #{paramCondition.pcitycode}
+        </if>
+        <if test="paramCondition.memberId != null and paramCondition.memberId != 0">
+            and !FIND_IN_SET(id,(select IFNULL(GROUP_CONCAT(company_id),'') ids from (select * from ums_shield_company where shield_type = 1 and
+            member_id = #{paramCondition.memberId}) as aa))
+        </if>
+        order by add_auth_time desc
+
+    </select>
+
+
+    <select id="getCompanyPageMapList" resultType="map" parameterType="org.jeecg.modules.job.rms.entity.RmsCompany">
+        select
+        id AS "id",name as "name", logo AS "logo",company_nature AS "companyNature",industry_name AS "industryName", full_name AS "fullName", industry_id AS "industryId",staff_size AS "staffSize",
+        verify_status as "verifyStatus"
+        from rms_company where 1 = 1
+        <if test="paramCondition.keyword !=null and paramCondition.keyword !=''">
+            and (name like CONCAT('%',#{paramCondition.keyword},'%') or full_name like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+    </select>
+
+
+
+
+
+
+</mapper>

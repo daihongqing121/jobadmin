@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.ums.mapper.UmsBrowseMapper">
+
+    <select id="getBrowsePageList" resultType="org.jeecg.modules.job.ums.entity.UmsBrowse" parameterType="org.jeecg.modules.job.ums.entity.UmsBrowse">
+        select
+        al.*,um.realname as memberName,um.phone as memberPhone,role.post_name as memberPostName,rcp.post_name as postName,
+        com.name as companyName,com.staff_size as companyStaffSize,com.company_nature as companyNature
+        from wms_browse al
+        left join sys_user um on um.id=al.member_id
+        left join ums_member_role role on role.member_id=al.member_id
+        left join rms_company_position rcp on rcp.id=al.position_id
+        left join rms_company com on com.id=al.company_id
+        where 1 = 1
+        <if test="paramCondition.type==0 and paramCondition.memberId!=null">
+            AND member_id = #{paramCondition.memberId}
+        </if>
+        <if test="paramCondition.type==1 and paramCondition.memberId!=null">
+            AND com_member_id = #{paramCondition.memberId}
+        </if>
+        <if test="paramCondition.keyword !=null and paramCondition.keyword !=''">
+            and
+            (um.realname like CONCAT('%',#{paramCondition.keyword},'%')
+            or um.phone like CONCAT('%',#{paramCondition.keyword},'%')
+            or rcp.post_name like CONCAT('%',#{paramCondition.keyword},'%')
+            or com.name like CONCAT('%',#{paramCondition.keyword},'%'))
+        </if>
+        <if test="paramCondition.startDate != null and paramCondition.startDate != ''">
+            and al.create_time >= #{paramCondition.startDate} and al.create_time &lt; #{paramCondition.endDate}
+        </if>
+        order by id desc
+    </select>
+</mapper>

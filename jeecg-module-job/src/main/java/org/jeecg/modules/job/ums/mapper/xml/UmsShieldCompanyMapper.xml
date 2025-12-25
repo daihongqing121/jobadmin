@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.job.ums.mapper.UmsShieldCompanyMapper">
+
+    <select id="getShieldPageList" resultType="org.jeecg.modules.job.ums.entity.UmsShieldCompany"
+            parameterType="org.jeecg.modules.job.ums.entity.UmsShieldCompany">
+        select
+        a.*,um.realname as memberName,um.phone as memberPhone,rc.name as companyName,rc.full_name as companyFullName
+        from ums_shield_company a
+        left join sys_user um on um.id=a.member_id
+        left join rms_company rc on rc.id=a.company_id
+        where 1 = 1
+        <if test="paramCondition.memberId != null and paramCondition.memberId != ''">
+            AND a.member_id = #{paramCondition.memberId}
+        </if>
+        <if test="paramCondition.type != null">
+            AND a.type = #{paramCondition.type}
+        </if>
+        <if test="paramCondition.keyword != null and paramCondition.keyword != ''">
+            and (
+            um.realname like CONCAT('%',#{paramCondition.keyword},'%')
+            or um.phone like CONCAT('%',#{paramCondition.keyword},'%')
+            or rc.name like CONCAT('%',#{paramCondition.keyword},'%')
+            or rc.full_name like CONCAT('%',#{paramCondition.keyword},'%')
+            )
+        </if>
+        order by a.id desc
+    </select>
+
+</mapper>
